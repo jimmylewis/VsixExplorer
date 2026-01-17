@@ -22,18 +22,23 @@ public class TreeNodeIconConverter : IValueConverter
         { ".vsixmanifest", "📦" },
         { ".vsomanifest", "📦" },
         { ".pkgdef", "⚙️" },
-        { ".vsct", "📜" },
+        { ".vsct", "🎛️" },
 
-        // Code files
-        { ".cs", "🔷" },
-        { ".vb", "🔷" },
-        { ".fs", "🔷" },
-        { ".js", "🟡" },
-        { ".ts", "🔵" },
-        { ".jsx", "🟡" },
-        { ".tsx", "🔵" },
+        // Code files - compiled .NET languages
+        { ".cs", "🔩" },
+        { ".vb", "🔩" },
+        { ".fs", "🔩" },
+
+        // Script files
+        { ".js", "📜" },
+        { ".jsx", "📜" },
+        { ".ts", "📘" },
+        { ".tsx", "📘" },
         { ".ps1", "📜" },
         { ".psm1", "📜" },
+        { ".sh", "📜" },
+        { ".bat", "📜" },
+        { ".cmd", "📜" },
 
         // Web files
         { ".html", "🌐" },
