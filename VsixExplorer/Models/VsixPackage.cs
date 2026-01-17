@@ -201,12 +201,22 @@ public class VsixPackage : IDisposable
         {
             var vsixEntry = new VsixEntry(archiveEntry.FullName, size);
 
-            // Load text content for text files
-            if (vsixEntry.IsTextFile && !vsixEntry.IsReadOnly)
+            // Load text content for text files (including read-only for viewing)
+            if (vsixEntry.IsTextFile)
             {
                 using var stream = archiveEntry.Open();
                 using var reader = new StreamReader(stream);
-                vsixEntry.TextContent = reader.ReadToEnd();
+                var content = reader.ReadToEnd();
+
+                if (vsixEntry.IsReadOnly)
+                {
+                    // Use internal method to load content for viewing without allowing edits
+                    vsixEntry.LoadTextContent(content);
+                }
+                else
+                {
+                    vsixEntry.TextContent = content;
+                }
             }
 
             return vsixEntry;

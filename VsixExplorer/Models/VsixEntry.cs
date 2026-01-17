@@ -70,12 +70,23 @@ public class VsixEntry : INotifyPropertyChanged
         {
             if (IsReadOnly)
                 throw new InvalidOperationException($"Cannot modify read-only file: {Path}");
-            
+
             if (SetField(ref _textContent, value))
             {
                 IsModified = true;
             }
         }
+    }
+
+    /// <summary>
+    /// Sets the text content for initial loading, bypassing the read-only check.
+    /// This allows read-only files to be viewed but not edited by the user.
+    /// </summary>
+    internal void LoadTextContent(string content)
+    {
+        _textContent = content;
+        OnPropertyChanged(nameof(TextContent));
+        // Don't set IsModified - this is initial load, not user edit
     }
 
     public bool CanEdit => IsTextFile && !IsReadOnly;
