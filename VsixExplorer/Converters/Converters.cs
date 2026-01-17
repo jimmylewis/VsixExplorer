@@ -6,54 +6,68 @@ using VsixExplorer.ViewModels;
 namespace VsixExplorer.Converters;
 
 /// <summary>
-/// Converts a TreeNodeViewModel to an appropriate icon character.
-/// </summary>
-public class NodeIconConverter : IValueConverter
-{
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-    {
-        if (value is not string name)
-            return "📄";
-
-        // Check for folder (this is a name-based check, actual folder detection happens in binding)
-        // We'll use the DataContext in XAML to check IsFolder
-        return "📄"; // Default, will be overridden by multi-binding if needed
-    }
-
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-    {
-        throw new NotImplementedException();
-    }
-}
-
-/// <summary>
-/// Converts a TreeNodeViewModel to an appropriate icon based on type and name.
+/// Converts a TreeNodeViewModel to an appropriate icon based on type, extension, and editability.
 /// </summary>
 public class TreeNodeIconConverter : IValueConverter
 {
     private static readonly Dictionary<string, string> ExtensionIcons = new(StringComparer.OrdinalIgnoreCase)
     {
+        // Markup/Data files
         { ".xml", "📋" },
         { ".json", "📋" },
+        { ".yml", "📋" },
+        { ".yaml", "📋" },
+
+        // VSIX specific
         { ".vsixmanifest", "📦" },
+        { ".pkgdef", "⚙️" },
+        { ".vsct", "📜" },
+
+        // Code files
         { ".cs", "🔷" },
         { ".vb", "🔷" },
         { ".fs", "🔷" },
         { ".js", "🟡" },
         { ".ts", "🔵" },
+        { ".jsx", "🟡" },
+        { ".tsx", "🔵" },
+        { ".ps1", "📜" },
+        { ".psm1", "📜" },
+
+        // Web files
         { ".html", "🌐" },
+        { ".htm", "🌐" },
         { ".css", "🎨" },
+        { ".scss", "🎨" },
+
+        // Documentation
         { ".md", "📝" },
         { ".txt", "📝" },
-        { ".png", "🖼" },
-        { ".jpg", "🖼" },
-        { ".jpeg", "🖼" },
-        { ".gif", "🖼" },
-        { ".ico", "🖼" },
-        { ".dll", "⚙" },
-        { ".exe", "⚙" },
-        { ".pkgdef", "⚙" },
-        { ".vsct", "📜" },
+        { ".rst", "📝" },
+
+        // Images
+        { ".png", "🖼️" },
+        { ".jpg", "🖼️" },
+        { ".jpeg", "🖼️" },
+        { ".gif", "🖼️" },
+        { ".ico", "🖼️" },
+        { ".svg", "🖼️" },
+        { ".bmp", "🖼️" },
+
+        // Binaries
+        { ".dll", "⚙️" },
+        { ".exe", "⚙️" },
+        { ".pdb", "🔧" },
+
+        // Archives
+        { ".zip", "📦" },
+        { ".nupkg", "📦" },
+
+        // Config
+        { ".config", "⚙️" },
+        { ".csproj", "📐" },
+        { ".props", "📐" },
+        { ".targets", "📐" },
     };
 
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
@@ -61,53 +75,83 @@ public class TreeNodeIconConverter : IValueConverter
         if (value is not TreeNodeViewModel node)
             return "📄";
 
+        // Folders
         if (node.IsFolder)
             return node.IsExpanded ? "📂" : "📁";
 
+        // Read-only OPC files
         if (node.IsReadOnly)
             return "🔒";
 
+        // Check extension-specific icons first
         var extension = System.IO.Path.GetExtension(node.Name);
-        if (ExtensionIcons.TryGetValue(extension, out var icon))
+        if (!string.IsNullOrEmpty(extension) && ExtensionIcons.TryGetValue(extension, out var icon))
             return icon;
 
-        return "📄";
-    }
+        // Distinguish text vs binary based on CanEdit
+        if (node.Entry != null)
+        {
+            if (node.Entry.IsTextFile)
+                return "📄"; // Text file (editable)
+            else
+                return "📎"; // Binary file (not editable)
+        }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-    {
-        throw new NotImplementedException();
-    }
-}
+                return "📄";
+            }
 
-/// <summary>
-/// Converts boolean to Visibility (true = Visible, false = Collapsed).
-/// </summary>
-public class BoolToVisibilityConverter : IValueConverter
-{
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-    {
-        return value is true ? Visibility.Visible : Visibility.Collapsed;
-    }
+            public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            {
+                throw new NotImplementedException();
+            }
+        }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-    {
-        return value is Visibility.Visible;
-    }
-}
+        /// <summary>
+        /// Legacy converter - redirects to TreeNodeIconConverter behavior.
+        /// </summary>
+        public class NodeIconConverter : IValueConverter
+        {
+            public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            {
+                // This converter receives the Name string, not the full node
+                // Return a generic icon - the XAML should use TreeNodeIconConverter instead
+                return "📄";
+            }
 
-/// <summary>
-/// Converts boolean to Visibility (true = Collapsed, false = Visible).
-/// </summary>
-public class InverseBoolToVisibilityConverter : IValueConverter
-{
-    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
-    {
-        return value is true ? Visibility.Collapsed : Visibility.Visible;
-    }
+            public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            {
+                throw new NotImplementedException();
+            }
+        }
 
-    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
-    {
-        return value is Visibility.Collapsed;
-    }
-}
+        /// <summary>
+        /// Converts boolean to Visibility (true = Visible, false = Collapsed).
+        /// </summary>
+        public class BoolToVisibilityConverter : IValueConverter
+        {
+            public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            {
+                return value is true ? Visibility.Visible : Visibility.Collapsed;
+            }
+
+            public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            {
+                return value is Visibility.Visible;
+            }
+        }
+
+        /// <summary>
+        /// Converts boolean to Visibility (true = Collapsed, false = Visible).
+        /// </summary>
+        public class InverseBoolToVisibilityConverter : IValueConverter
+        {
+            public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            {
+                return value is true ? Visibility.Collapsed : Visibility.Visible;
+            }
+
+            public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            {
+                return value is Visibility.Collapsed;
+            }
+        }

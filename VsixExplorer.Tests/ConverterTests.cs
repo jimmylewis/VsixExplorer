@@ -107,44 +107,58 @@ public class ConverterTests
     [InlineData(".cs", "🔷")]
     [InlineData(".vb", "🔷")]
     [InlineData(".js", "🟡")]
-    [InlineData(".ts", "🔵")]
-    [InlineData(".html", "🌐")]
-    [InlineData(".css", "🎨")]
-    [InlineData(".md", "📝")]
-    [InlineData(".txt", "📝")]
-    [InlineData(".png", "🖼")]
-    [InlineData(".dll", "⚙")]
-    [InlineData(".vsixmanifest", "📦")]
-    public void TreeNodeIconConverter_ReturnsCorrectIconForExtension(string extension, string expectedIcon)
-    {
-        var converter = new TreeNodeIconConverter();
-        var entry = new VsixEntry($"file{extension}", 100);
-        var node = new TreeNodeViewModel($"file{extension}", isFolder: false, entry: entry);
-        
-        var result = converter.Convert(node, typeof(string), null!, null!);
-        
-        Assert.Equal(expectedIcon, result);
-    }
+        [InlineData(".ts", "🔵")]
+        [InlineData(".html", "🌐")]
+        [InlineData(".css", "🎨")]
+        [InlineData(".md", "📝")]
+        [InlineData(".txt", "📝")]
+        [InlineData(".png", "🖼️")]
+        [InlineData(".dll", "⚙️")]
+        [InlineData(".vsixmanifest", "📦")]
+        public void TreeNodeIconConverter_ReturnsCorrectIconForExtension(string extension, string expectedIcon)
+        {
+            var converter = new TreeNodeIconConverter();
+            var entry = new VsixEntry($"file{extension}", 100);
+            var node = new TreeNodeViewModel($"file{extension}", isFolder: false, entry: entry);
 
-    [Fact]
-    public void TreeNodeIconConverter_UnknownExtension_ReturnsDefaultIcon()
-    {
-        var converter = new TreeNodeIconConverter();
-        var entry = new VsixEntry("file.xyz", 100);
-        var node = new TreeNodeViewModel("file.xyz", isFolder: false, entry: entry);
-        
-        var result = converter.Convert(node, typeof(string), null!, null!);
-        
-        Assert.Equal("📄", result);
-    }
+            var result = converter.Convert(node, typeof(string), null!, null!);
 
-    [Fact]
-    public void TreeNodeIconConverter_NullValue_ReturnsDefaultIcon()
-    {
-        var converter = new TreeNodeIconConverter();
-        
-        var result = converter.Convert(null!, typeof(string), null!, null!);
-        
-        Assert.Equal("📄", result);
+            Assert.Equal(expectedIcon, result);
+        }
+
+        [Fact]
+        public void TreeNodeIconConverter_UnknownTextExtension_ReturnsTextIcon()
+        {
+            var converter = new TreeNodeIconConverter();
+            // .log is recognized as a text file but not in the extension icons
+            var entry = new VsixEntry("file.log", 100);
+            var node = new TreeNodeViewModel("file.log", isFolder: false, entry: entry);
+
+            var result = converter.Convert(node, typeof(string), null!, null!);
+
+            Assert.Equal("📄", result); // Text file icon
+        }
+
+        [Fact]
+        public void TreeNodeIconConverter_UnknownBinaryExtension_ReturnsBinaryIcon()
+        {
+            var converter = new TreeNodeIconConverter();
+            // .xyz is not recognized as text, so it's binary
+            var entry = new VsixEntry("file.xyz", 100);
+            var node = new TreeNodeViewModel("file.xyz", isFolder: false, entry: entry);
+
+            var result = converter.Convert(node, typeof(string), null!, null!);
+
+            Assert.Equal("📎", result); // Binary file icon
+        }
+
+        [Fact]
+        public void TreeNodeIconConverter_NullValue_ReturnsDefaultIcon()
+        {
+            var converter = new TreeNodeIconConverter();
+
+            var result = converter.Convert(null!, typeof(string), null!, null!);
+
+            Assert.Equal("📄", result);
+        }
     }
-}
