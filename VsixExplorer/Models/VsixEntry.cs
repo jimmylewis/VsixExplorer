@@ -19,7 +19,7 @@ public class VsixEntry : INotifyPropertyChanged
         ".cs", ".vb", ".fs", ".js", ".ts", ".jsx", ".tsx",
         ".html", ".htm", ".css", ".scss", ".less",
         ".config", ".props", ".targets", ".csproj", ".vbproj", ".fsproj",
-        ".vsixmanifest", ".pkgdef", ".vsct",
+        ".vsixmanifest", ".vsomanifest", ".pkgdef", ".vsct",
         ".ps1", ".psm1", ".psd1", ".sh", ".bat", ".cmd",
         ".gitignore", ".gitattributes", ".editorconfig",
         ".sln", ".suo", ".user",

@@ -18,8 +18,9 @@ public class TreeNodeIconConverter : IValueConverter
         { ".yml", "📋" },
         { ".yaml", "📋" },
 
-        // VSIX specific
+        // VSIX/Azure DevOps extension specific
         { ".vsixmanifest", "📦" },
+        { ".vsomanifest", "📦" },
         { ".pkgdef", "⚙️" },
         { ".vsct", "📜" },
 
