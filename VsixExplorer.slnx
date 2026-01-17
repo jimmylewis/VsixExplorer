@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="VsixExplorer.Tests/VsixExplorer.Tests.csproj" />
+  <Project Path="VsixExplorer/VsixExplorer.csproj" />
+</Solution>

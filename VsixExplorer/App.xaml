@@ -1,0 +1,13 @@
+﻿<Application x:Class="VsixExplorer.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:VsixExplorer"
+             xmlns:converters="clr-namespace:VsixExplorer.Converters"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <converters:NodeIconConverter x:Key="NodeIconConverter" />
+        <converters:TreeNodeIconConverter x:Key="TreeNodeIconConverter" />
+        <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
+    </Application.Resources>
+</Application>
