@@ -6,6 +6,11 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      create_release:
+        description: 'Create a GitHub release'
+        type: boolean
+        default: false
 
 jobs:
   build-and-test:
@@ -57,20 +62,19 @@ jobs:
         path: ./publish/
         if-no-files-found: error
 
-    - name: Tag release
-      if: github.event_name != 'pull_request'
+    - name: Create release with artifact
+      if: inputs.create_release
       run: |
         $version = "${{ steps.version.outputs.version }}"
         $tag = "v$version"
 
-        # Check if tag already exists
-        $existingTag = git tag -l $tag
-        if ($existingTag) {
-          echo "Tag $tag already exists, skipping"
+        # Check if release already exists
+        $existingRelease = gh release view $tag 2>$null
+        if ($LASTEXITCODE -eq 0) {
+          echo "Release $tag already exists, skipping"
         } else {
-          echo "Creating tag $tag"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a $tag -m "Release $version"
-          git push origin $tag
+          echo "Creating release $tag"
+          gh release create $tag ./publish/*.exe --title "VsixExplorer $version" --generate-notes
         }
+      env:
+        GH_TOKEN: ${{ github.token }}
