@@ -1,6 +1,8 @@
 # VsixExplorer
 
-A simple Windows app for browsing and editing Visual Studio extension packages (.vsix files).
+[![CI](https://github.com/jimmylewis/VsixExplorer/actions/workflows/ci.yml/badge.svg)](https://github.com/jimmylewis/VsixExplorer/actions/workflows/ci.yml)
+
+A simple Windows app
 
 VSIX files are just ZIP archives with a specific structure. This tool lets you open one, poke around its contents in a tree view, edit text files directly, and save your changes back. You can also extract individual files or delete entries you don't need.
 
