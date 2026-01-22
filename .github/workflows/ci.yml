@@ -11,6 +11,9 @@ jobs:
   build-and-test:
     runs-on: windows-latest
 
+    permissions:
+      contents: write  # Required to push tags
+
     steps:
     - name: Checkout
       uses: actions/checkout@v4
@@ -23,6 +26,16 @@ jobs:
         dotnet-version: '10.0.x'
         dotnet-quality: 'preview'
 
+    - name: Install nbgv tool
+      run: dotnet tool install --global nbgv
+
+    - name: Get version
+      id: version
+      run: |
+        $version = nbgv get-version -v NuGetPackageVersion
+        echo "version=$version" >> $env:GITHUB_OUTPUT
+        echo "Version: $version"
+
     - name: Restore dependencies
       run: dotnet restore
 
@@ -33,11 +46,31 @@ jobs:
       run: dotnet test --no-build --configuration Release --verbosity normal
 
     - name: Publish single-file executable
+      if: github.event_name != 'pull_request'
       run: dotnet publish VsixExplorer/VsixExplorer.csproj --configuration Release --output ./publish
 
     - name: Upload artifact
+      if: github.event_name != 'pull_request'
       uses: actions/upload-artifact@v4
       with:
-        name: VsixExplorer
+        name: VsixExplorer-${{ steps.version.outputs.version }}
         path: ./publish/
         if-no-files-found: error
+
+    - name: Tag release
+      if: github.event_name != 'pull_request'
+      run: |
+        $version = "${{ steps.version.outputs.version }}"
+        $tag = "v$version"
+
+        # Check if tag already exists
+        $existingTag = git tag -l $tag
+        if ($existingTag) {
+          echo "Tag $tag already exists, skipping"
+        } else {
+          echo "Creating tag $tag"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a $tag -m "Release $version"
+          git push origin $tag
+        }
