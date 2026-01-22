@@ -36,14 +36,6 @@ jobs:
         echo "version=$version" >> $env:GITHUB_OUTPUT
         echo "Version: $version"
 
-    - name: Update run title with version
-      run: |
-        gh run view ${{ github.run_id }} --json displayTitle -q '.displayTitle' | Out-Null
-        gh api repos/${{ github.repository }}/actions/runs/${{ github.run_id }} -X PATCH -f name="CI v${{ steps.version.outputs.version }}"
-      env:
-        GH_TOKEN: ${{ github.token }}
-      continue-on-error: true
-
     - name: Restore dependencies
       run: dotnet restore
 
