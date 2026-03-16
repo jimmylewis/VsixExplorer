@@ -171,11 +171,25 @@
 
                     <Border Grid.Row="0" Background="#F0F0F0" Padding="8,5">
                         <Grid>
-                            <TextBlock Text="File Content" FontWeight="SemiBold" />
-                            <TextBlock HorizontalAlignment="Right" 
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="File Content" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <CheckBox Grid.Column="1" 
+                                      Content="Pretty Print" 
+                                      Margin="15,0,0,0"
+                                      VerticalAlignment="Center"
+                                      IsChecked="{Binding IsPrettyPrintEnabled}"
+                                      Visibility="{Binding IsPrettyPrintAvailable, Converter={StaticResource BoolToVisibilityConverter}}"
+                                      ToolTip="Format XML/JSON content for readability" />
+                            <TextBlock Grid.Column="2"
+                                       HorizontalAlignment="Right" 
                                        Foreground="DarkOrange" 
                                        FontStyle="Italic"
                                        Text="Read-only (OPC file)"
+                                       VerticalAlignment="Center"
                                        Visibility="{Binding SelectedNode.IsReadOnly, Converter={StaticResource BoolToVisibilityConverter}, FallbackValue=Collapsed}" />
                         </Grid>
                     </Border>

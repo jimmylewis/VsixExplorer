@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
 using Microsoft.Win32;
+using VsixExplorer.Helpers;
 using VsixExplorer.Models;
 
 namespace VsixExplorer.ViewModels;
@@ -20,6 +21,9 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _isEditorReadOnly = true;
     private string _statusMessage = "Ready";
     private bool _disposed;
+    private bool _isPrettyPrintEnabled;
+    private bool _isPrettyPrintAvailable;
+    private string? _originalContent;
 
     public MainViewModel()
     {
@@ -70,6 +74,24 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         get => _isEditorReadOnly;
         private set => SetField(ref _isEditorReadOnly, value);
+    }
+
+    public bool IsPrettyPrintAvailable
+    {
+        get => _isPrettyPrintAvailable;
+        private set => SetField(ref _isPrettyPrintAvailable, value);
+    }
+
+    public bool IsPrettyPrintEnabled
+    {
+        get => _isPrettyPrintEnabled;
+        set
+        {
+            if (SetField(ref _isPrettyPrintEnabled, value))
+            {
+                ApplyPrettyPrint();
+            }
+        }
     }
 
     public string StatusMessage
@@ -310,17 +332,29 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
         {
             EditorContent = string.Empty;
             IsEditorReadOnly = true;
+            IsPrettyPrintAvailable = false;
+            _isPrettyPrintEnabled = false;
+            OnPropertyChanged(nameof(IsPrettyPrintEnabled));
+            _originalContent = null;
             return;
         }
 
         var entry = _selectedNode.Entry;
+
+        // Check if pretty-print is available for this file type
+        IsPrettyPrintAvailable = entry.IsTextFile && ContentFormatter.SupportsPrettyPrint(entry.Extension);
+
+        // Reset pretty-print state when switching files
+        _isPrettyPrintEnabled = false;
+        OnPropertyChanged(nameof(IsPrettyPrintEnabled));
+        _originalContent = null;
 
         if (entry.IsTextFile)
         {
             _editorContent = entry.TextContent;
             OnPropertyChanged(nameof(EditorContent));
             IsEditorReadOnly = entry.IsReadOnly;
-            
+
             if (entry.IsReadOnly)
             {
                 StatusMessage = $"{entry.Name} (Read-only: OPC specification file)";
@@ -335,6 +369,35 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
             EditorContent = $"[Binary file: {entry.SizeDisplay}]\n\nThis file cannot be edited as text.";
             IsEditorReadOnly = true;
             StatusMessage = $"{entry.Name} (Binary, {entry.SizeDisplay})";
+        }
+    }
+
+    private void ApplyPrettyPrint()
+    {
+        if (_selectedNode?.Entry == null || !IsPrettyPrintAvailable)
+            return;
+
+        var entry = _selectedNode.Entry;
+
+        if (_isPrettyPrintEnabled)
+        {
+            // Store original content before pretty-printing
+            _originalContent = _editorContent;
+
+            // Apply pretty-print formatting
+            var formatted = ContentFormatter.PrettyPrint(_editorContent, entry.Extension);
+            _editorContent = formatted;
+            OnPropertyChanged(nameof(EditorContent));
+        }
+        else
+        {
+            // Revert to original content if we have it
+            if (_originalContent != null)
+            {
+                _editorContent = _originalContent;
+                OnPropertyChanged(nameof(EditorContent));
+                _originalContent = null;
+            }
         }
     }
 
