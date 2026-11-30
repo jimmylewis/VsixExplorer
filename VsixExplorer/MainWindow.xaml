@@ -194,7 +194,7 @@
                         </Grid>
                     </Border>
 
-                    <TextBox Grid.Row="1" 
+                    <TextBox Grid.Row="1"
                              x:Name="EditorTextBox"
                              Text="{Binding EditorContent, UpdateSourceTrigger=PropertyChanged}"
                              IsReadOnly="{Binding IsEditorReadOnly}"
@@ -216,6 +216,11 @@
                             </Style>
                         </TextBox.Style>
                     </TextBox>
+                    <Image Grid.Row="1"
+                           Source="{Binding ImagePreviewSource}"
+                           Stretch="Uniform"
+                           Margin="8"
+                           Visibility="{Binding IsImagePreviewVisible, Converter={StaticResource BoolToVisibilityConverter}}" />
                 </Grid>
             </Border>
         </Grid>
