@@ -45,7 +45,8 @@ public class VsixEntry : INotifyPropertyChanged
         Name = System.IO.Path.GetFileName(path);
         Extension = System.IO.Path.GetExtension(path);
         IsDirectory = string.IsNullOrEmpty(Name) || path.EndsWith('/');
-        IsTextFile = !IsDirectory && IsTextExtension(Extension);
+        IsTextFile = !IsDirectory &&
+            (IsTextExtension(Extension) || string.Equals(Name, "LICENSE", StringComparison.OrdinalIgnoreCase));
         IsReadOnly = IsReadOnlyFile(path);
     }
 

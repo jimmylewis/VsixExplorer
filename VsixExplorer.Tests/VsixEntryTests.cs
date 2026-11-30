@@ -26,12 +26,23 @@ public class VsixEntryTests
     }
 
     [Theory]
+    [InlineData("LICENSE")]
+    [InlineData("license")]
+    [InlineData("LiCeNsE")]
+    public void IsTextFile_ReturnsTrue_ForExtensionlessLicense(string path)
+    {
+        var entry = new VsixEntry(path, 100);
+        Assert.True(entry.IsTextFile);
+    }
+
+    [Theory]
     [InlineData("file.dll", false)]
     [InlineData("file.exe", false)]
     [InlineData("file.png", false)]
     [InlineData("file.jpg", false)]
     [InlineData("file.zip", false)]
     [InlineData("file.pdf", false)]
+    [InlineData("LICENSES", false)]
     [InlineData("file", false)] // No extension
     public void IsTextFile_ReturnsFalse_ForBinaryExtensions(string path, bool expected)
     {
