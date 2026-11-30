@@ -51,6 +51,18 @@ public class MainViewModelTests : IDisposable
         return vsixPath;
     }
 
+    private string CreateTestVsixWithImage()
+    {
+        var vsixPath = CreateTestVsix();
+        using var archive = ZipFile.Open(vsixPath, ZipArchiveMode.Update);
+        var imageEntry = archive.CreateEntry("images/test.png");
+        using var stream = imageEntry.Open();
+        var imageBytes = Convert.FromBase64String(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==");
+        stream.Write(imageBytes);
+        return vsixPath;
+    }
+
     [Fact]
     public void Constructor_InitializesProperties()
     {
@@ -145,6 +157,28 @@ public class MainViewModelTests : IDisposable
 
         Assert.Equal("# Test Extension", vm.EditorContent);
         Assert.False(vm.IsEditorReadOnly);
+    }
+
+    [Fact]
+    public void SelectedNode_LoadsImagePreview_AndClearsItForTextFiles()
+    {
+        using var vm = new MainViewModel();
+        vm.OpenPackage(CreateTestVsixWithImage());
+
+        var imageNode = FindNodeByName(vm.TreeNodes, "test.png");
+        Assert.NotNull(imageNode);
+
+        vm.SelectedNode = imageNode;
+
+        Assert.True(vm.IsImagePreviewVisible);
+        Assert.NotNull(vm.ImagePreviewSource);
+        Assert.True(vm.IsEditorReadOnly);
+
+        vm.SelectedNode = FindNodeByName(vm.TreeNodes, "readme.md");
+
+        Assert.False(vm.IsImagePreviewVisible);
+        Assert.Null(vm.ImagePreviewSource);
+        Assert.Equal("# Test Extension", vm.EditorContent);
     }
 
     [Fact]

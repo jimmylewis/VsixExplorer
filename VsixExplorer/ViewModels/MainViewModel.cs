@@ -4,6 +4,8 @@ using System.IO;
 using System.Runtime.CompilerServices;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using VsixExplorer.Helpers;
 using VsixExplorer.Models;
@@ -23,6 +25,8 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
     private bool _disposed;
     private bool _isPrettyPrintEnabled;
     private bool _isPrettyPrintAvailable;
+    private bool _isImagePreviewVisible;
+    private ImageSource? _imagePreviewSource;
     private string? _originalContent;
 
     public MainViewModel()
@@ -92,6 +96,18 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
                 ApplyPrettyPrint();
             }
         }
+    }
+
+    public bool IsImagePreviewVisible
+    {
+        get => _isImagePreviewVisible;
+        private set => SetField(ref _isImagePreviewVisible, value);
+    }
+
+    public ImageSource? ImagePreviewSource
+    {
+        get => _imagePreviewSource;
+        private set => SetField(ref _imagePreviewSource, value);
     }
 
     public string StatusMessage
@@ -330,6 +346,8 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
     {
         if (_selectedNode?.Entry == null)
         {
+            ImagePreviewSource = null;
+            IsImagePreviewVisible = false;
             EditorContent = string.Empty;
             IsEditorReadOnly = true;
             IsPrettyPrintAvailable = false;
@@ -340,6 +358,8 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
         }
 
         var entry = _selectedNode.Entry;
+        ImagePreviewSource = null;
+        IsImagePreviewVisible = false;
 
         // Check if pretty-print is available for this file type
         IsPrettyPrintAvailable = entry.IsTextFile && ContentFormatter.SupportsPrettyPrint(entry.Extension);
@@ -364,11 +384,40 @@ public class MainViewModel : INotifyPropertyChanged, IDisposable
                 StatusMessage = $"{entry.Name} ({entry.SizeDisplay})";
             }
         }
+        else if (entry.IsImageFile && TryLoadImagePreview(entry))
+        {
+            EditorContent = string.Empty;
+            IsEditorReadOnly = true;
+            IsImagePreviewVisible = true;
+            StatusMessage = $"{entry.Name} ({entry.SizeDisplay})";
+        }
         else
         {
             EditorContent = $"[Binary file: {entry.SizeDisplay}]\n\nThis file cannot be edited as text.";
             IsEditorReadOnly = true;
             StatusMessage = $"{entry.Name} (Binary, {entry.SizeDisplay})";
+        }
+    }
+
+    private bool TryLoadImagePreview(VsixEntry entry)
+    {
+        try
+        {
+            using var stream = new MemoryStream(_package.GetEntryBytes(entry.Path));
+            var image = new BitmapImage();
+            image.BeginInit();
+            image.CacheOption = BitmapCacheOption.OnLoad;
+            image.DecodePixelWidth = 1600;
+            image.StreamSource = stream;
+            image.EndInit();
+            image.Freeze();
+            ImagePreviewSource = image;
+            return true;
+        }
+        catch (Exception ex) when (
+            ex is FileFormatException or NotSupportedException or InvalidOperationException or ArgumentException)
+        {
+            return false;
         }
     }
 

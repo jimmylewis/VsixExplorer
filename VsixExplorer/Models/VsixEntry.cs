@@ -31,6 +31,11 @@ public class VsixEntry : INotifyPropertyChanged
         ".rst", ".asciidoc", ".adoc"
     };
 
+    private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".bmp", ".gif", ".ico", ".jpg", ".jpeg", ".png", ".tif", ".tiff"
+    };
+
     // Files that should be read-only (OPC spec files)
     private static readonly HashSet<string> ReadOnlyFiles = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -47,6 +52,7 @@ public class VsixEntry : INotifyPropertyChanged
         IsDirectory = string.IsNullOrEmpty(Name) || path.EndsWith('/');
         IsTextFile = !IsDirectory &&
             (IsTextExtension(Extension) || string.Equals(Name, "LICENSE", StringComparison.OrdinalIgnoreCase));
+        IsImageFile = !IsDirectory && ImageExtensions.Contains(Extension);
         IsReadOnly = IsReadOnlyFile(path);
     }
 
@@ -56,6 +62,7 @@ public class VsixEntry : INotifyPropertyChanged
     public long Size { get; }
     public bool IsDirectory { get; }
     public bool IsTextFile { get; }
+    public bool IsImageFile { get; }
     public bool IsReadOnly { get; }
 
     public bool IsModified

@@ -51,6 +51,25 @@ public class VsixEntryTests
     }
 
     [Theory]
+    [InlineData("image.bmp", true)]
+    [InlineData("image.gif", true)]
+    [InlineData("image.ico", true)]
+    [InlineData("image.jpg", true)]
+    [InlineData("image.jpeg", true)]
+    [InlineData("image.png", true)]
+    [InlineData("image.tif", true)]
+    [InlineData("image.tiff", true)]
+    [InlineData("IMAGE.PNG", true)]
+    [InlineData("file.pdf", false)]
+    [InlineData("folder/", false)]
+    public void IsImageFile_DetectsSupportedImageExtensions(string path, bool expected)
+    {
+        var entry = new VsixEntry(path, 100);
+
+        Assert.Equal(expected, entry.IsImageFile);
+    }
+
+    [Theory]
     [InlineData("[Content_Types].xml", true)]
     [InlineData("_rels/.rels", true)]
     [InlineData("folder/_rels/something.rels", true)]
