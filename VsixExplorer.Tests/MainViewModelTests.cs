@@ -91,6 +91,32 @@ public class MainViewModelTests : IDisposable
     }
 
     [Fact]
+    public void OpenStartupPackage_NoArguments_LeavesPackageClosed()
+    {
+        using var vm = new MainViewModel();
+
+        App.OpenStartupPackage(vm, []);
+
+        Assert.False(vm.IsPackageOpen);
+        Assert.Empty(vm.TreeNodes);
+    }
+
+    [Fact]
+    public void OpenStartupPackage_OpensFirstArgumentWithSpaces()
+    {
+        using var vm = new MainViewModel();
+        var vsixPath = Path.Combine(_tempDirectory, "test package.vsix");
+        File.Move(CreateTestVsix(), vsixPath);
+        _tempFiles.Add(vsixPath);
+
+        App.OpenStartupPackage(vm, [vsixPath, "ignored.vsix"]);
+
+        Assert.True(vm.IsPackageOpen);
+        Assert.NotEmpty(vm.TreeNodes);
+        Assert.Contains(Path.GetFileName(vsixPath), vm.WindowTitle);
+    }
+
+    [Fact]
     public void OpenPackage_LoadsTreeNodes()
     {
         using var vm = new MainViewModel();
